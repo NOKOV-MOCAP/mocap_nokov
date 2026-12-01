@@ -121,8 +121,25 @@ void RigidBodyPublisher::publish(ros::Time const& time, RigidBody const& body)
                    pose.pose.orientation.y,
                    pose.pose.orientation.z,
                    pose.pose.orientation.w);
+  q.normalize();
+
   if (config.publishOdom)
   {
+    if (body.hasSdkVelocity)
+    {
+      odom.twist.twist.linear.x = body.xVel;
+      odom.twist.twist.linear.y = body.yVel;
+      odom.twist.twist.linear.z = body.zVel;
+
+      odom.twist.twist.angular.x = body.rollVel;
+      odom.twist.twist.angular.y = body.pitchVel;
+      odom.twist.twist.angular.z = body.yawVel;
+    }
+
+    // -1 is the ROS convention for "covariance is unknown".
+    odom.pose.covariance.fill(-1.0);
+    odom.twist.covariance.fill(-1.0);
+
     odom.header.frame_id = config.parentFrameId;
     odom.child_frame_id = config.childFrameId;
     odomPublisher.publish(odom);

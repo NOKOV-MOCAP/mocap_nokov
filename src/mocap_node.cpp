@@ -78,7 +78,40 @@ namespace mocap_nokov
           body.bodyId = pFrameOfData->RigidBodies[i].ID;
           body.iFrame = pFrameOfData->iFrame;
           body.isTrackingValid = true;
-          body.pose.position = {pFrameOfData->RigidBodies[i].x * 0.001f, 
+
+          for (int e = 0;
+               e < pFrameOfData->extendData.nExtendDataNum &&
+               e < ExtendDataEndType;
+               ++e)
+          {
+            const sExtendData& extend = pFrameOfData->extendData.extendData[e];
+
+            if (extend.type != Descriptor_RigidBody)
+              continue;
+
+            for (int j = 0;
+                 j < extend.number && j < MAX_RIGIDBODIES;
+                 ++j)
+            {
+              const sRigidBodyExtendData& rbVel =
+                extend.extendData.rigidBodyExtend[j];
+
+              if (rbVel.ID == body.bodyId)
+              {
+                body.hasSdkVelocity = true;
+                body.xVel = rbVel.xVel;
+                body.yVel = rbVel.yVel;
+                body.zVel = rbVel.zVel;
+                body.rVel = rbVel.rVel;
+                body.rollVel = rbVel.rollVel;
+                body.pitchVel = rbVel.pitchVel;
+                body.yawVel = rbVel.yawVel;
+                break;
+              }
+            }
+          }
+
+          body.pose.position = {pFrameOfData->RigidBodies[i].x * 0.001f,
                                 pFrameOfData->RigidBodies[i].y * 0.001f,
                                 pFrameOfData->RigidBodies[i].z * 0.001f};
 

@@ -33,8 +33,20 @@
 namespace mocap_nokov
 {
 
-RigidBody::RigidBody() : 
-  isTrackingValid(false)
+RigidBody::RigidBody() :
+  iFrame(0),
+  bodyId(0),
+  meanMarkerError(0.0f),
+  isTrackingValid(false),
+  trackTimestamp(0.0),
+  hasSdkVelocity(false),
+  xVel(0.0f),
+  yVel(0.0f),
+  zVel(0.0f),
+  rVel(0.0f),
+  rollVel(0.0f),
+  pitchVel(0.0f),
+  yawVel(0.0f)
 {
 }
 

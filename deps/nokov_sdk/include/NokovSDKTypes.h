@@ -59,6 +59,7 @@ version 1.3.0.12
 
 #define MAX_FORCEPLATES             8       // maximum number of force plates
 #define MAX_ANALOG_CHANNELS         32      // maximum number of data channels (signals) per analog/force plate device
+#define MAX_ANALOG_CHANNELSEX       80      // maximum number of data channels (signals) per analog/force plate device
 #define MAX_ANALOG_SUBFRAMES        30      // maximum number of analog/force plate frames per mocap frame
 #define MAX_PACKETSIZE				300000	// max size of packet (actual packet size is dynamic)
 
@@ -122,22 +123,47 @@ typedef enum DataDescriptors
 	Descriptor_RigidBody,
 	Descriptor_Skeleton,
 	Descriptor_ForcePlate,
-	Descriptor_MarkerSetEx
+	Descriptor_MarkerSetEx,
+	Descriptor_Param,
 } DataDescriptors;
+
+// NokovSDK param types//1帧号，2markerset数量 ，3刚体数量，4骨骼数量，5命名点数量，6未命名点数量，7模拟通道数，8参数
+typedef enum MocapDataType
+{
+	MocapDataFrameNO = 1,
+	MocapDataMarkerSetNum,
+	MocapDataRigidBodyNum,
+	MocapDataSkeletonNum,
+	MocapDataLabeledMarkerNum,
+	MocapDataOtherMarkerNum,
+	MocapDataAnalogChNum,
+	MocapDataParam,
+} MocapDataType;
+
+// extend data types
+typedef enum extendData {
+	ExtendDataRigidBody = 1,
+	ExtendDataEndType = 10	//
+} eExtendDataType;
 
 // SDK Notify Types
 typedef enum
 {
-	RigidBodyChange = 1,	//����仯֪ͨ
-	SkeletonChange,						//�����仯֪ͨ
+	eRigidBodyChange = 1,		//刚体变化通知
+	eSkeletonChange,			//骨骼变化通知
+	eDataChange,				//数据变化
+	eStartPlay,					//开始播放
+	ePausePlay,					//暂停播放
+	eFrameRateChange,			//帧率变化
 }NotifyType;
 
 // SDK Notify Action
 typedef enum
 {
-	ActionAdd = 1,			//����
-	ActionRemove,			//�Ƴ�
-	ActionCover,			//����
+	eActionAdd = 1,			//添加
+	eActionRemove,			//移出
+	eActionCover,			//覆盖
+	eActionUpdate,			//更新
 }NotifyAction;
 
 typedef float MarkerData[3];                // posX, posY, posZ
@@ -149,6 +175,7 @@ typedef struct
 	unsigned char Version[4];               // host app's version [major.minor.build.revision]
 	unsigned char NokovSDKVersion[4];      // host app's NokovSDK version [major.minor.build.revision]
 	bool isVersionSupported;			    // host sdk version is match
+	bool isMulticast;						// is multicast
 } sSender;
 
 // packet
@@ -274,6 +301,15 @@ typedef struct
 	int nChannels;                                  // # of channels (signals)
 	char szChannelNames[MAX_ANALOG_CHANNELS][MAX_NAMELENGTH];   // channel names
 } sForcePlateDescription;
+
+typedef struct {
+	int nFrameRate;									//帧率
+	int nReserve1;
+	int nReserve2;
+	int nReserve3;
+	int nReserve4;
+}sDataParam;
+
 // Tracked Object data description.  
 // A Mocap Server application (e.g. Arena or TrackingTools) may contain multiple
 // tracked "objects (e.g. RigidBody, MarkerSet).  Each object will have its
@@ -288,6 +324,7 @@ typedef struct
 		sSkeletonDescription* SkeletonDescription;
 		sForcePlateDescription* ForcePlateDescription;
 		sMarkerSetData* MarkerSetData;
+		sDataParam* DataParam;
 	} Data;
 } sDataDescription;
 
@@ -297,6 +334,39 @@ typedef struct
 	int nDataDescriptions; // # of description in frame
 	sDataDescription arrDataDescriptions[MAX_MODELS]; // array of data description
 } sDataDescriptions;
+
+
+//刚体附加数据
+typedef struct {
+	int ID;                                 // RigidBody identifier
+	float roll, pitch, yaw;					// Euler angle
+	float rollVel, pitchVel, yawVel;		// angular velocity
+	float rollAvel, pitchAvel, yawAvel;		// angular acceleration
+	float xVel, yVel, zVel, rVel;			// velocity
+	float xAvel, yAvel, zAvel, rAvel;		// acceleration
+	int reserve[4];							// retention parameter
+} sRigidBodyExtendData;
+
+//扩展数据类型
+typedef struct {
+	int type;									// 扩展数据类型
+	int number;									// 实际数量
+	int length;									// 扩展数据占用字节长度
+	union {
+		sRigidBodyExtendData rigidBodyExtend[MAX_RIGIDBODIES];	//刚体扩展数据
+		//骨骼扩展数据
+		//markerset扩展数据
+		//模拟通道扩展数据
+		//marker扩展数据
+		void* pPointParam;										//预留
+	} extendData;
+} sExtendData, * psExtendData;
+
+//
+typedef struct {
+	int nExtendDataNum;								//扩展数据数量 
+	sExtendData extendData[ExtendDataEndType];		//扩展数据
+} sFrameExtendData, * psFrameExtendData;
 
 // Single frame of data (for all tracked objects)
 typedef struct
@@ -319,9 +389,21 @@ typedef struct
 	unsigned int TimecodeSubframe;              // timecode sub-frame data
 	long long iTimeStamp;                       // FrameGroup timestamp
 	short params;                               // host defined parameters
-
+	sFrameExtendData extendData;				// 扩展数据
 } sFrameOfMocapData;
 
+// 
+typedef struct
+{
+	int iFrame;                                 // host defined frame number
+	int nAnalogdatas;                           // of Analogdata channels
+	int nSubFrame;								// sub frame number
+	float Analogdata[MAX_ANALOG_CHANNELSEX][MAX_ANALOG_SUBFRAMES];      // Analog channel data
+	unsigned int Timecode;                      // SMPTE timecode (if available)
+	unsigned int TimecodeSubframe;              // timecode sub-frame data
+	long long iTimeStamp;                       // FrameGroup timestamp
+	short params;                               // host defined parameters
+} sFrameOfAnalogChannelData;
 
 typedef struct
 {

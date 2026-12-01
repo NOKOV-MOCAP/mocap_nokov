@@ -73,6 +73,15 @@ struct RigidBody
     bool isTrackingValid;
     double trackTimestamp;
 
+    bool hasSdkVelocity;
+    float xVel;
+    float yVel;
+    float zVel;
+    float rVel;
+    float rollVel;
+    float pitchVel;
+    float yawVel;
+
     bool hasValidData() const;
 };
 
