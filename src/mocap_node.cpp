@@ -99,10 +99,10 @@ namespace mocap_nokov
               if (rbVel.ID == body.bodyId)
               {
                 body.hasSdkVelocity = true;
-                body.xVel = rbVel.xVel;
-                body.yVel = rbVel.yVel;
-                body.zVel = rbVel.zVel;
-                body.rVel = rbVel.rVel;
+                body.xVel = rbVel.xVel * 0.001f;
+                body.yVel = rbVel.yVel * 0.001f;
+                body.zVel = rbVel.zVel * 0.001f;
+                body.rVel = rbVel.rVel * 0.001f;
                 body.rollVel = rbVel.rollVel;
                 body.pitchVel = rbVel.pitchVel;
                 body.yawVel = rbVel.yawVel;

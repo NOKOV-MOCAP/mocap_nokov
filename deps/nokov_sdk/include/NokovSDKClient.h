@@ -5,7 +5,7 @@
 // NOKOVSDKCLIENT_API functions as being imported from a DLL, whereas this DLL sees symbols
 // defined with this macro as being exported.
 
-//#define _LINUX
+#define _LINUX
 //#define _WIN32
 #pragma once
 
