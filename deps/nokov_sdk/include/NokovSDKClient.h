@@ -47,6 +47,7 @@ public:
 	int SetDataCallback(void (*CallbackFunction)(sFrameOfMocapData* pFrameOfData, void* pUserData), void* pUserData=0);
 	int SetMessageCallback(void (*CallbackFunction)(int id, char *szTraceMessage));
 	int SetNotifyMsgCallback(void (*CallbackFunc)(sNotifyMsg* pNotify, void* pUserData), void* pUserData=0);
+	int SetAnalogChCallback(void (*CallbackFunc)(sFrameOfAnalogChannelData* pAnChData, void* pUserData), void* pUserData = 0);
 
 	int GetServerDescription(sServerDescription *pServerDescription);
 
@@ -61,7 +62,21 @@ public:
 	int NokovCopyFrame(const sFrameOfMocapData* pSrc, sFrameOfMocapData* pDst);
 	int NokovFreeFrame(sFrameOfMocapData* pDst);
 	sFrameOfMocapData* GetLastFrameOfMocapData();
-
+	//主动获取数据
+	//type://1帧号，2markerset数量 ，3刚体数量，4骨骼数量，5命名点数量，6未命名点数量，7模拟通道数，8参数
+	int GetLastFrameDataByType(int type);
+	
+	float GetLastFrameLatency();		// 延迟
+	unsigned int GetLastFrameSubframe();// 帧数偏差
+	unsigned int GetLastFrameTimecode();// 时间码
+	long long GetLastFrameTimeStamp();	// 时间戳
+	int GetLastFrameMarkerByName(const char* markersetName, const char* markerName, float** data);	//markerset
+	int GetLastFrameRigidBodyByName(const char*name, sRigidBodyData** data);									//刚体
+	int GetLastFrameSkeletonByName(const char* markerSetName, const char* skeName, sRigidBodyData** data);	//骨骼
+	int GetLastFrameLabeledMarker(sMarker** marker);													//命名点
+	int GetLastFrameUndefined(const int index, float** point);										//未命名点
+	int GetLastFrameAnalogdata(const char* chName, float* data);									//模拟通道
+	int GetLastFrameExtendData(sFrameExtendData& data);												//扩展数据
 private:
 	ClientCore* m_pClientCore;
 };

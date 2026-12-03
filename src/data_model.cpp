@@ -4,7 +4,15 @@ namespace mocap_nokov
 {
 
 RigidBody::RigidBody() : 
-  isTrackingValid(false)
+  isTrackingValid(false),
+  hasSdkVelocity(false),
+  xVel(0.0f),
+  yVel(0.0f),
+  zVel(0.0f),
+  rVel(0.0f),
+  rollVel(0.0f),
+  pitchVel(0.0f),
+  yawVel(0.0f)
 {
 }
 

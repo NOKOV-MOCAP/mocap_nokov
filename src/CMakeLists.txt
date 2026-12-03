@@ -9,6 +9,7 @@ rigid_body_publisher.cpp
 target_link_libraries(${PROJECT_NAME}_mocap_node 
 ${rclcpp_LIBRARIES}
 ${geometry_msgs_LIBRARIES}
+${nav_msgs_LIBRARIES}
 ${tf2_ros_LIBRARIES}
 ${nokov_sdk_LIBRARIES})
 

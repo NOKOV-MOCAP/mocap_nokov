@@ -33,9 +33,10 @@ namespace mocap_nokov
       int nmaker = (pFrameOfData->nOtherMarkers < MAX_MARKERS)?pFrameOfData->nOtherMarkers:MAX_MARKERS;
 
       frameObjData.frameNumber = pFrameOfData->iFrame;
+      frameObjData.dataFrame.markerSets.clear();
+      frameObjData.dataFrame.rigidBodies.clear();
+      frameObjData.dataFrame.otherMarkers.clear();
       frameObjData.dataFrame.markerSets.resize(pFrameOfData->nMarkerSets);
-      frameObjData.dataFrame.rigidBodies.resize(pFrameOfData->nRigidBodies);
-      frameObjData.dataFrame.otherMarkers.resize(pFrameOfData->nOtherMarkers);
       frameObjData.dataFrame.latency = pFrameOfData->fLatency;
       
       for(int i = 0; i< nmaker; ++i)
@@ -61,6 +62,38 @@ namespace mocap_nokov
                                   pFrameOfData->RigidBodies[i].qy,
                                   pFrameOfData->RigidBodies[i].qz,
                                   pFrameOfData->RigidBodies[i].qw};
+
+          for (int e = 0;
+               e < pFrameOfData->extendData.nExtendDataNum &&
+               e < ExtendDataEndType;
+               ++e)
+          {
+              const sExtendData& extend = pFrameOfData->extendData.extendData[e];
+
+              if (extend.type != Descriptor_RigidBody)
+                  continue;
+
+              for (int j = 0;
+                   j < extend.number && j < MAX_RIGIDBODIES;
+                   ++j)
+              {
+                  const sRigidBodyExtendData& rbVel =
+                      extend.extendData.rigidBodyExtend[j];
+
+                  if (rbVel.ID == body.bodyId)
+                  {
+                      body.hasSdkVelocity = true;
+                      body.xVel = rbVel.xVel * 0.001f;
+                      body.yVel = rbVel.yVel * 0.001f;
+                      body.zVel = rbVel.zVel * 0.001f;
+                      body.rVel = rbVel.rVel * 0.001f;
+                      body.rollVel = rbVel.rollVel;
+                      body.pitchVel = rbVel.pitchVel;
+                      body.yawVel = rbVel.yawVel;
+                      break;
+                  }
+              }
+          }
 
           frameObjData.dataFrame.rigidBodies.push_back(body);
       }

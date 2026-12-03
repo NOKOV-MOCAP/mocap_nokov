@@ -9,7 +9,7 @@
 // <copyright file="Utility.h" company="Nokov">
 //     Copyright (c) Nokov. All rights reserved.
 // </copyright>
-// <summary>¸¨Öú¹¦ÄÜÍ·ÎÄ¼ş£¬Ìá¹©ËÙ¶È£¬¼ÓËÙ¶ÈµÄÍâ²¿¼ÆËãÖ§³Ö</summary>
+// <summary>è¾…åŠ©åŠŸèƒ½å¤´æ–‡ä»¶ï¼Œæä¾›é€Ÿåº¦ï¼ŒåŠ é€Ÿåº¦çš„å¤–éƒ¨è®¡ç®—æ”¯æŒ</summary>
 // ***********************************************************************
 
 #pragma once
@@ -24,25 +24,33 @@
 #define FrameFactor 3  // 3,5,7
 #define FPS 60
 
-#define IN                                               //Èë²Î																			
-#define OUT                                              //³ö²Î																						
-#define IN_OUT                                           //Èë³ö²Î
+#define IN                                               //å…¥å‚																			
+#define OUT                                              //å‡ºå‚																						
+#define IN_OUT                                           //å…¥å‡ºå‚
 
 struct Point
 {
 	double x;
 	double y;
 	double z;
+	int	iFrame;
 	std::string name;
 };
 
-struct Vel      //¶¨ÒåËÙ¶È
+struct Vel      //å®šä¹‰é€Ÿåº¦
 {
 	double Vx;
 	double Vy;
 	double Vz;
 	double Vr;// |V|
 	Vel() :Vx(0), Vy(0), Vz(0), Vr(0) {}
+
+	void output(const Vel& record)
+	{
+		std::string v = "V(mm/s)";
+		printf("%20s\tVx:%6.2F\tVy:%6.2F\tVz:%6.2F\tVr:%6.2F", v.c_str(), record.Vx, record.Vy, record.Vz, record.Vr);
+		printf("\n");
+	}
 
 	friend std::ostream& operator << (std::ostream& os, const Vel& record)
 	{
@@ -56,13 +64,20 @@ struct Vel      //¶¨ÒåËÙ¶È
 	}
 };
 
-struct Accel      //¶¨Òå¼ÓËÙ¶È
+struct Accel      //å®šä¹‰åŠ é€Ÿåº¦
 {
 	double Ax;
 	double Ay;
 	double Az;
 	double Ar; // |A|
 	Accel() :Ax(0), Ay(0), Az(0), Ar(0) {}
+
+	void output(const Accel& record)
+	{
+		std::string a = "A(mm/s^2)";
+		printf("%20s\tAx:%6.2F\tAy:%6.2F\tAz:%6.2F\tAr:%6.2F\t", a.c_str(), record.Ax, record.Ay, record.Az, record.Ar);
+		printf("\n");
+	}
 
 	friend std::ostream& operator << (std::ostream& os, const Accel& record)
 	{
@@ -76,7 +91,7 @@ struct Accel      //¶¨Òå¼ÓËÙ¶È
 	}
 };
 
-// ·â×°µÄ¼ÆËãÀà£¬¿ÉÅÉÉú×Ô´Ë»ùÀàÊµÏÖ×Ô¶¨Òå¼ÆËã·½Ê½
+// å°è£…çš„è®¡ç®—ç±»ï¼Œå¯æ´¾ç”Ÿè‡ªæ­¤åŸºç±»å®ç°è‡ªå®šä¹‰è®¡ç®—æ–¹å¼
 template<class T>
 class CalculateMethod
 {
@@ -120,17 +135,24 @@ protected:
 	virtual int calculate(OUT Vel& vel) override
 	{
 		int TR = m_FrameFactor / 2;
-
-		vel.Vx = m_FPS * (m_Points[TR * 2].x - m_Points[0].x) / (2 * TR);
-		vel.Vy = m_FPS * (m_Points[TR * 2].y - m_Points[0].y) / (2 * TR);
-		vel.Vz = m_FPS * (m_Points[TR * 2].z - m_Points[0].z) / (2 * TR);
+		int diff = fabs(m_Points[TR * 2].iFrame - m_Points[0].iFrame);
+		if (diff == 0) {
+			vel.Vx = 0;
+			vel.Vy = 0;
+			vel.Vz = 0;
+			vel.Vr = 0;
+			return 0;
+		}
+		vel.Vx = m_FPS * (m_Points[TR * 2].x - m_Points[0].x) / (diff);
+		vel.Vy = m_FPS * (m_Points[TR * 2].y - m_Points[0].y) / (diff);
+		vel.Vz = m_FPS * (m_Points[TR * 2].z - m_Points[0].z) / (diff);
 		vel.Vr = sqrt(vel.Vx * vel.Vx + vel.Vy * vel.Vy + vel.Vz * vel.Vz);
 
 		return 0;
 	}
 };
 
-// Á½Ö¡¼ÆËã·¨£¬´ÓµÚ¶şÖ¡ÆğÊµÊ±¼ÆËã
+// ä¸¤å¸§è®¡ç®—æ³•ï¼Œä»ç¬¬äºŒå¸§èµ·å®æ—¶è®¡ç®—
 class CalculateVelocityByTwoFrame : public CalculateMethod<Vel>
 {
 public:
@@ -156,17 +178,29 @@ protected:
 	virtual int calculate(OUT Accel& accel) override
 	{
 		int TR = m_FrameFactor / 2;
+		int diffFrame0 = fabs(m_Points[TR].iFrame - m_Points[0].iFrame);
+		int diffFrame1 = fabs(m_Points[TR * 2].iFrame - m_Points[TR].iFrame);
+		if (diffFrame0 == 0 || diffFrame1 == 0) {
+			accel.Ax = 0;
+			accel.Ay = 0;
+			accel.Az = 0;
+			accel.Ar = 0;
+			return 0;
+		}
 
-		accel.Ax = m_FPS * m_FPS * (m_Points[TR * 2].x - 2 * m_Points[TR].x + m_Points[0].x) / (TR * TR);
+		accel.Ax = ((m_Points[TR * 2].x - m_Points[TR].x) * m_FPS / diffFrame1 - (m_Points[TR].x - m_Points[0].x) * m_FPS / diffFrame0) * m_FPS / diffFrame1;
+		accel.Ay = ((m_Points[TR * 2].y - m_Points[TR].y) * m_FPS / diffFrame1 - (m_Points[TR].y - m_Points[0].y) * m_FPS / diffFrame0) * m_FPS / diffFrame1;
+		accel.Az = ((m_Points[TR * 2].z - m_Points[TR].z) * m_FPS / diffFrame1 - (m_Points[TR].z - m_Points[0].z) * m_FPS / diffFrame0) * m_FPS / diffFrame1;
+		
+		/*accel.Ax = m_FPS * m_FPS * (m_Points[TR * 2].x - 2 * m_Points[TR].x + m_Points[0].x) / (TR * TR);
 		accel.Ay = m_FPS * m_FPS * (m_Points[TR * 2].y - 2 * m_Points[TR].y + m_Points[0].y) / (TR * TR);
-		accel.Az = m_FPS * m_FPS * (m_Points[TR * 2].z - 2 * m_Points[TR].z + m_Points[0].z) / (TR * TR);
+		accel.Az = m_FPS * m_FPS * (m_Points[TR * 2].z - 2 * m_Points[TR].z + m_Points[0].z) / (TR * TR);*/
 		accel.Ar = sqrt(accel.Ax * accel.Ax + accel.Ay * accel.Ay + accel.Az * accel.Az);
-
 		return 0;
 	}
 };
 
-// »¬¶¯Ö¡Êı×é£¬´æ´¢´ı¼ÆËãµÄÊı¾İ£¬±£ÁôÔ­Ê¼Ö¸ÕëÀàĞÍ
+// æ»‘åŠ¨å¸§æ•°ç»„ï¼Œå­˜å‚¨å¾…è®¡ç®—çš„æ•°æ®ï¼Œä¿ç•™åŸå§‹æŒ‡é’ˆç±»å‹
 class SlideFrameArray
 {
 public:
@@ -187,12 +221,13 @@ public:
 		return _list.size();
 	}
 
-	size_t Cache(double x, double y, double z)
+	size_t Cache(double x, double y, double z, int iFrame=0)
 	{
 		Point point = { 0 };
 		point.x = x;
 		point.y = y;
 		point.z = z;
+		point.iFrame = iFrame;
 
 		return cache(point);
 	}
@@ -239,7 +274,7 @@ private:
 			retArray[index] = *itor;
 		}
 
-		// Ïòºó»¬¶¯Ò»¸ñ
+		// å‘åæ»‘åŠ¨ä¸€æ ¼
 		_list.pop_front();
 
 		return true;

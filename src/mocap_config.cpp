@@ -17,6 +17,7 @@ namespace rosparam
     const std::string RigidBodies = "rigid_bodies";
     const std::string PoseTopicName = "pose";
     const std::string Pose2dTopicName = "pose2d";
+    const std::string OdomTopicName = "odom";
     const std::string ChildFrameId = "child_frame_id";
     const std::string ParentFrameId = "parent_frame_id";
   }
@@ -96,6 +97,23 @@ void NodeConfiguration::fromRosParam(
     else
     {
       publisherConfig.publishPose2d = true;
+    }
+
+    const bool readOdomTopicName = node->get_parameter(
+      prefix + "." + rosparam::keys::OdomTopicName, publisherConfig.odomTopicName);
+
+    if (!readOdomTopicName)
+    {
+      RCLCPP_WARN(node->get_logger(),
+        "Failed to parse %s for body %d. Odometry publishing disabled.",
+          rosparam::keys::OdomTopicName.c_str(),
+          publisherConfig.rigidBodyId);
+
+      publisherConfig.publishOdom = false;
+    }
+    else
+    {
+      publisherConfig.publishOdom = true;
     }
   
     const bool readChildFrameId = node->get_parameter(

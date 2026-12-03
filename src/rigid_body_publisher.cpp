@@ -1,4 +1,5 @@
 #include <geometry_msgs/msg/transform_stamped.hpp>
+#include <nav_msgs/msg/odometry.hpp>
 #include <mocap_nokov/rigid_body_publisher.h>
 #include <tf2/LinearMath/Quaternion.h>
 #include <tf2/LinearMath/Transform.h>
@@ -38,6 +39,36 @@ namespace utilities
     }
     return poseStampedMsg;
   }   
+
+  nav_msgs::msg::Odometry getRosOdom(RigidBody const& body, bool newCoordinates)
+  {
+    nav_msgs::msg::Odometry odometryMsg;
+
+    if (newCoordinates)
+    {
+      odometryMsg.pose.pose.position.x = body.pose.position.x;
+      odometryMsg.pose.pose.position.y = body.pose.position.y;
+      odometryMsg.pose.pose.position.z = body.pose.position.z;
+
+      odometryMsg.pose.pose.orientation.x = body.pose.orientation.x;
+      odometryMsg.pose.pose.orientation.y = body.pose.orientation.y;
+      odometryMsg.pose.pose.orientation.z = body.pose.orientation.z;
+      odometryMsg.pose.pose.orientation.w = body.pose.orientation.w;
+    }
+    else
+    {
+      odometryMsg.pose.pose.position.x = body.pose.position.x;
+      odometryMsg.pose.pose.position.y = -body.pose.position.z;
+      odometryMsg.pose.pose.position.z = body.pose.position.y;
+
+      odometryMsg.pose.pose.orientation.x = body.pose.orientation.x;
+      odometryMsg.pose.pose.orientation.y = -body.pose.orientation.z;
+      odometryMsg.pose.pose.orientation.z = body.pose.orientation.y;
+      odometryMsg.pose.pose.orientation.w = body.pose.orientation.w;
+    }
+
+    return odometryMsg;
+  }
 }
 
 RigidBodyPublisher::RigidBodyPublisher(rclcpp::Node::SharedPtr &node, 
@@ -50,6 +81,9 @@ RigidBodyPublisher::RigidBodyPublisher(rclcpp::Node::SharedPtr &node,
 
   if (config.publishPose2d)
     pose2dPublisher = node->create_publisher<geometry_msgs::msg::Pose2D>(config.pose2dTopicName, 1000);
+
+  if (config.publishOdom)
+    odomPublisher = node->create_publisher<nav_msgs::msg::Odometry>(config.odomTopicName, 1000);
 
   useNewCoordinates = (sdkVersion >= Version("3.0"));
 }
@@ -74,8 +108,10 @@ void RigidBodyPublisher::publish(rclcpp::Time const& time, RigidBody const& body
   }
 
   geometry_msgs::msg::PoseStamped pose = utilities::getRosPose(body, useNewCoordinates);
+  nav_msgs::msg::Odometry odometry = utilities::getRosOdom(body, useNewCoordinates);
 
   pose.header.stamp = time;
+  odometry.header.stamp = time;
 
   if (config.publishPose)
   {
@@ -89,6 +125,41 @@ void RigidBodyPublisher::publish(rclcpp::Time const& time, RigidBody const& body
                    pose.pose.orientation.z,
                    pose.pose.orientation.w);
 
+
+  if (config.publishOdom)
+  {
+    if (body.hasSdkVelocity)
+    {
+      if (useNewCoordinates)
+      {
+        odometry.twist.twist.linear.x = body.xVel;
+        odometry.twist.twist.linear.y = body.yVel;
+        odometry.twist.twist.linear.z = body.zVel;
+
+        odometry.twist.twist.angular.x = body.rollVel;
+        odometry.twist.twist.angular.y = body.pitchVel;
+        odometry.twist.twist.angular.z = body.yawVel;
+      }
+      else
+      {
+        // Legacy Nokov coordinates swap y and z: y'=-z, z'=y.
+        odometry.twist.twist.linear.x = body.xVel;
+        odometry.twist.twist.linear.y = -body.zVel;
+        odometry.twist.twist.linear.z = body.yVel;
+
+        odometry.twist.twist.angular.x = body.rollVel;
+        odometry.twist.twist.angular.y = -body.yawVel;
+        odometry.twist.twist.angular.z = body.pitchVel;
+      }
+    }
+
+    odometry.pose.covariance.fill(-1.0);
+    odometry.twist.covariance.fill(-1.0);
+
+    odometry.header.frame_id = config.parentFrameId;
+    odometry.child_frame_id = config.childFrameId;
+    odomPublisher->publish(odometry);
+  }
 
   // publish 2D pose
   if (config.publishPose2d)
