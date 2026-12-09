@@ -34,6 +34,7 @@ jobs:
             ros-${{ matrix.ros_distribution }}-ament-lint-auto \
             ros-${{ matrix.ros_distribution }}-ament-lint-common \
             ros-${{ matrix.ros_distribution }}-rclcpp \
+            ros-${{ matrix.ros_distribution }}-nav-msgs
 
       - name: Build and test ROS 2
         uses: ros-tooling/action-ros-ci@v0.3

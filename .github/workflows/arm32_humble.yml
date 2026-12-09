@@ -30,11 +30,15 @@ jobs:
         run: |
           sudo docker run --rm -v $GITHUB_WORKSPACE:/workspace rclex/arm32v7_ros_docker:humble /bin/bash -c "
             cd /workspace &&
-            source ~/ros2_ws/install/local_setup.bash &&
+            source /opt/ros/humble/setup.bash &&
+            apt update && apt install -y python3-rosdep &&
             mkdir -p ros2_ws/src &&
             cd ros2_ws/src &&
             git clone -b ros2 https://github.com/NOKOV-MOCAP/mocap_nokov.git &&
             cd .. &&
+            rosdep init || true &&
+            rosdep update &&
+            rosdep install --from-paths src --ignore-src -r -y &&
             colcon build --packages-select mocap_nokov
           "
 

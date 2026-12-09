@@ -20,7 +20,8 @@ sudo apt install -y \
      ros-$ROS_DISTRO-ament-cmake \
      ros-$ROS_DISTRO-ament-lint-auto \
      ros-$ROS_DISTRO-ament-lint-common \
-     ros-$ROS_DISTRO-rclcpp
+     ros-$ROS_DISTRO-rclcpp \
+     ros-$ROS_DISTRO-nav-msgs
 source /opt/ros/$ROS_DISTRO/setup.bash
 cd ~/ros2_ws/src
 git clone -b ros2 https://github.com/NOKOV-MOCAP/mocap_nokov.git
