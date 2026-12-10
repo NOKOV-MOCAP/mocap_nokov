@@ -1,3 +1,4 @@
+find_package(ament_cmake REQUIRED)
 add_executable(${PROJECT_NAME}_mocap_node
 version.cpp
 mocap_node.cpp
