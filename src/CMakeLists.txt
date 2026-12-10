@@ -6,12 +6,17 @@ mocap_config.cpp
 rigid_body_publisher.cpp
 )
 
-target_link_libraries(${PROJECT_NAME}_mocap_node 
-${rclcpp_LIBRARIES}
-${geometry_msgs_LIBRARIES}
-${nav_msgs_LIBRARIES}
-${tf2_ros_LIBRARIES}
-${nokov_sdk_LIBRARIES})
+ament_target_dependencies(mocap_nokov_mocap_node
+  rclcpp
+  geometry_msgs
+  nav_msgs
+  tf2_ros
+)
+
+target_link_libraries(${PROJECT_NAME}_mocap_node
+    ${nokov_sdk_LIBRARIES}
+    ${PROJECT_NAME}__rosidl_typesupport_cpp
+)
 
 set_target_properties(${PROJECT_NAME}_mocap_node PROPERTIES
                     OUTPUT_NAME mocap_node PREFIX "")

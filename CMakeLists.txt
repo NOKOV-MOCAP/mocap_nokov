@@ -19,6 +19,7 @@ find_package(rclcpp REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
 
 EXECUTE_PROCESS( COMMAND uname -m COMMAND tr -d '\n' OUTPUT_VARIABLE ARCHITECTURE )
 message( STATUS "Architecture: ${ARCHITECTURE}" )
@@ -45,6 +46,10 @@ add_subdirectory(src)
 install(DIRECTORY
   launch config
   DESTINATION share/${PROJECT_NAME}/
+)
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/Pose2D.msg"
 )
 
 # add_executable(mocap_node src/mocap_node.cpp)
@@ -77,5 +82,6 @@ else()
     DESTINATION share/${PROJECT_NAME})
 endif()
 
+ament_export_dependencies(rosidl_default_runtime)
 ament_package()
 
