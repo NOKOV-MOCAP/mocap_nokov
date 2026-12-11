@@ -2,9 +2,9 @@ name: melodic build (EOL)
 
 on:
   push:
-    branches: [master]
+    branches: [ master ]
   pull_request:
-    branches: [master]
+    branches: [ master ]
   workflow_dispatch:
 
 concurrency:
@@ -14,19 +14,28 @@ concurrency:
 jobs:
   melodic_build:
     runs-on: ubuntu-22.04
-    container:
-      image: ros:melodic-ros-base-bionic
-    strategy:
-      matrix:
-        ros_distribution:
-          - melodic
+    timeout-minutes: 60
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build and test ROS
-        uses: ros-tooling/action-ros-ci@v0.4
-        with:
-          package-name: mocap_nokov
-          target-ros1-distro: ${{ matrix.ros_distribution }}
-          skip-tests: true
+      - name: Build in Melodic container
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            ros:melodic-ros-base-bionic /bin/bash -c "
+              set -e
+              source /opt/ros/melodic/setup.bash
+
+              mkdir -p /tmp/catkin_ws/src
+              cp -r /workspace /tmp/catkin_ws/src/mocap_nokov
+              cd /tmp/catkin_ws
+
+              apt-get update
+              apt-get install -y python3-rosdep
+              rosdep init 2>/dev/null || true
+              rosdep update
+              rosdep install --from-paths src --ignore-src -r -y
+
+              catkin_make
+            "
