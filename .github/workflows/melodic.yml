@@ -32,10 +32,15 @@ jobs:
               cd /tmp/catkin_ws
 
               apt-get update
-              apt-get install -y python3-rosdep
+              apt-get install -y python3-rosdep \
+                ros-melodic-tf \
+                ros-melodic-tf2-ros \
+                ros-melodic-geometry-msgs \
+                ros-melodic-nav-msgs
+
               rosdep init 2>/dev/null || true
-              rosdep update
-              rosdep install --from-paths src --ignore-src -r -y
+              rosdep update || true
+              rosdep install --from-paths src --ignore-src -r -y || true
 
               catkin_make
             "
