@@ -21,13 +21,22 @@ jobs:
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm
 
-      - name: Pull Docker image
-        run: docker pull rclex/arm32v7_ros_docker:humble
+      - name: Pull Docker image (arm32)
+        run: docker pull --platform linux/arm/v7 rclex/arm32v7_ros_docker:humble
+
+      - name: Verify QEMU emulation
+        run: |
+          docker run --rm --platform linux/arm/v7 rclex/arm32v7_ros_docker:humble uname -m
 
       - name: Build in ARM32 container
         run: |
-          docker run --rm -v $GITHUB_WORKSPACE:/workspace -w /workspace \
+          docker run --rm \
+            --platform linux/arm/v7 \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
             rclex/arm32v7_ros_docker:humble /bin/bash -c "
               set -e
               source /opt/ros/humble/setup.bash
