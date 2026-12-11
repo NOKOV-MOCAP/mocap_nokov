@@ -24,7 +24,7 @@ jobs:
           required-ros-distributions: jazzy
 
       - name: Build and test ROS 2
-        uses: ros-tooling/action-ros-ci@v0.3
+        uses: ros-tooling/action-ros-ci@v0.4
         with:
           package-name: mocap_nokov
           target-ros2-distro: jazzy
