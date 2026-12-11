@@ -3,7 +3,6 @@
 ![jazzy_arm64](https://github.com/NOKOV-MOCAP/mocap_nokov/actions/workflows/arm64_jazzy.yml/badge.svg)
 ![iron](https://github.com/NOKOV-MOCAP/mocap_nokov/actions/workflows/iron.yml/badge.svg)
 ![humble](https://github.com/NOKOV-MOCAP/mocap_nokov/actions/workflows/humble.yml/badge.svg)
-![humble_arm32](https://github.com/NOKOV-MOCAP/mocap_nokov/actions/workflows/arm32_humble.yml/badge.svg)
 ![foxy](https://github.com/NOKOV-MOCAP/mocap_nokov/actions/workflows/foxy.yml/badge.svg)
 ![galactic](https://github.com/NOKOV-MOCAP/mocap_nokov/actions/workflows/galactic.yml/badge.svg)
 

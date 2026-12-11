@@ -1,10 +1,18 @@
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include <mocap_nokov/rigid_body_publisher.h>
+
+#if __has_include(<tf2/LinearMath/Quaternion.hpp>)
+#include <tf2/LinearMath/Quaternion.hpp>
+#include <tf2/LinearMath/Transform.hpp>
+#include <tf2/LinearMath/Vector3.hpp>
+#include <tf2/utils.hpp>
+#else
 #include <tf2/LinearMath/Quaternion.h>
 #include <tf2/LinearMath/Transform.h>
 #include <tf2/LinearMath/Vector3.h>
 #include <tf2/utils.h>
+#endif
 
 namespace mocap_nokov
 {
@@ -80,7 +88,7 @@ RigidBodyPublisher::RigidBodyPublisher(rclcpp::Node::SharedPtr &node,
     posePublisher = node->create_publisher<geometry_msgs::msg::PoseStamped>(config.poseTopicName, 1000);
 
   if (config.publishPose2d)
-    pose2dPublisher = node->create_publisher<geometry_msgs::msg::Pose2D>(config.pose2dTopicName, 1000);
+    pose2dPublisher = node->create_publisher<mocap_nokov::msg::Pose2D>(config.pose2dTopicName, 1000);
 
   if (config.publishOdom)
     odomPublisher = node->create_publisher<nav_msgs::msg::Odometry>(config.odomTopicName, 1000);
@@ -164,11 +172,11 @@ void RigidBodyPublisher::publish(rclcpp::Time const& time, RigidBody const& body
   // publish 2D pose
   if (config.publishPose2d)
   {
-    geometry_msgs::msg::Pose2D pose2d;
-    pose2d.x = pose.pose.position.x;
-    pose2d.y = pose.pose.position.y;
-    pose2d.theta = tf2::getYaw(q);
-    pose2dPublisher->publish(pose2d);
+        mocap_nokov::msg::Pose2D pose2d;
+        pose2d.x = pose.pose.position.x;
+        pose2d.y = pose.pose.position.y;
+        pose2d.theta = tf2::getYaw(q);
+        pose2dPublisher->publish(pose2d);
   }
 
   if (config.publishTf)

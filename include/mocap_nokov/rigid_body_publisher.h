@@ -10,8 +10,8 @@
 #include <tf2_ros/transform_broadcaster.h>
 
 #include <geometry_msgs/msg/pose_stamped.hpp>
-#include <geometry_msgs/msg/pose2_d.hpp>
 #include <nav_msgs/msg/odometry.hpp>
+#include <mocap_nokov/msg/pose2_d.hpp>
 
 #include <mocap_nokov/version.h>
 #include <mocap_nokov/data_model.h>
@@ -39,7 +39,8 @@ private:
 
   tf2_ros::TransformBroadcaster tfPublisher;
   rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr posePublisher;
-  rclcpp::Publisher<geometry_msgs::msg::Pose2D>::SharedPtr pose2dPublisher;
+  rclcpp::Publisher<mocap_nokov::msg::Pose2D>::SharedPtr pose2dPublisher;
+
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odomPublisher;
 };
 
