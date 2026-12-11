@@ -1,46 +1,46 @@
-name: melodic build
+name: melodic build (EOL)
 
 on:
   push:
-    branches: [master]
+    branches: [ master ]
   pull_request:
-    branches: [master]
-  workflow_dispatch: 
+    branches: [ master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   melodic_build:
-    container:
-      image: mesonbuild/bionic:latest
-      volumes:
-        - /node20217:/node20217
-        - /node20217:/__e/node20
-    runs-on: ubuntu-18.04
-    strategy:
-      matrix:
-        ros_distribution:
-          - melodic
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
     steps:
-      - name: Install Node.js 20 with glibc 2.17
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build in Melodic container
         run: |
-          apt-get update
-          apt install -y curl
-          curl -LO https://unofficial-builds.nodejs.org/download/release/v20.9.0/node-v20.9.0-linux-x64-glibc-217.tar.xz
-          tar -xf node-v20.9.0-linux-x64-glibc-217.tar.xz --strip-components 1 -C /node20217
-          ldd /__e/node20/bin/node  
-      - name: cancle preivious run
-        uses: styfle/cancel-workflow-action@0.10.0
-        with:
-          access_token: ${{ github.token }}
-      - name: Setup ROS environment
-        uses: ros-tooling/setup-ros@v0.5
-        with:
-          required-ros-distributions: ${{ matrix.ros_distribution }}
-      - name: Build and test ROS
-        uses: ros-tooling/action-ros-ci@v0.4
-        with:
-          package-name: mocap_nokov
-          target-ros1-distro: ${{ matrix.ros_distribution }}
-          skip-tests: true
-      
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            ros:melodic-ros-base-bionic /bin/bash -c "
+              set -e
+              source /opt/ros/melodic/setup.bash
 
+              mkdir -p /tmp/catkin_ws/src
+              cp -r /workspace /tmp/catkin_ws/src/mocap_nokov
+              cd /tmp/catkin_ws
 
+              apt-get update
+              apt-get install -y python3-rosdep \
+                ros-melodic-tf \
+                ros-melodic-tf2-ros \
+                ros-melodic-geometry-msgs \
+                ros-melodic-nav-msgs
+
+              rosdep init 2>/dev/null || true
+              rosdep update || true
+              rosdep install --from-paths src --ignore-src -r -y || true
+
+              catkin_make
+            "
